@@ -1,0 +1,25 @@
+name: Notify class of new assignments
+on:
+  push:
+    branches: [main]
+    paths: [data/assignments.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect additions and send notifications
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+          CLASS_RECIPIENTS: ${{ secrets.CLASS_RECIPIENTS }}
+          BEFORE: ${{ github.event.before }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: python3 scripts/notify.py

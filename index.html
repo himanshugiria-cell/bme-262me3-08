@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course portal</title>
+<meta name="description" content="Lecture slides, student notes, assignments and quizzes for Basic Mechanical Engineering, B.Tech. first year.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* Apply saved theme before first paint so the page does not flash. */
+(function () {
+  try {
+    var t = localStorage.getItem('bme-even-theme');
+    if (t) document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+<style>
+:root {
+  --paper: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #1A1A1A;
+  --muted: #595959;
+  --faint: #666666;
+  --line: #E7E7E7;
+  --on-ink: #FFFFFF;
+  --radius: 2px;
+  --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121212; --surface: #121212; --ink: #EDEDED; --muted: #B8B8B8; --faint: #A8A8A8; --line: #2A2A2A; --on-ink: #121212;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121212; --surface: #121212; --ink: #EDEDED; --muted: #B8B8B8; --faint: #A8A8A8; --line: #2A2A2A; --on-ink: #121212;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 var(--font-body); font-weight: 400; }
+[hidden] { display: none !important; }
+a { color: var(--ink); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.wrap { max-width: 42rem; margin: 0 auto; padding: 0 1.25rem 5rem; }
+.topbar { display: flex; justify-content: flex-end; padding: 1.5rem 0 0; }
+.theme-btn { font: 400 .85rem var(--font-body); background: none; border: 0; color: var(--muted); cursor: pointer; padding: .25rem 0; }
+.theme-btn:hover { color: var(--ink); }
+
+/* ---- Header: quiet, no box ---- */
+.titleblock { padding: 2.5rem 0 2.25rem; border-bottom: 1px solid var(--line); }
+.tb-main h1 { margin: 0 0 .6rem; font: 300 clamp(1.9rem, 6vw, 2.6rem)/1.15 var(--font-body); letter-spacing: -.01em; }
+.tb-main p { margin: 0 0 1.4rem; color: var(--muted); max-width: 32rem; font-size: 1rem; }
+.tb-sec { display: none; }
+.tb-meta { margin: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.75rem; padding: 0; }
+.tb-meta > div { min-width: 0; }
+.tb-meta dt { font-size: .8rem; color: var(--faint); }
+.tb-meta dd { margin: 0; color: var(--muted); font-size: .9rem; }
+.tb-sec-letter, .tb-sec-label { display: none; }
+
+/* ---- Search, notices, tabs ---- */
+.search { margin: 1.75rem 0 1.25rem; }
+.search input { width: 100%; font: inherit; padding: .6rem 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); }
+.search input::placeholder { color: var(--faint); }
+.search input:focus { border-bottom-color: var(--ink); outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.notices ul { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.notice { display: flex; gap: 1rem; padding: .1rem 0 .9rem; }
+.notice time { color: var(--faint); white-space: nowrap; font-size: .9rem; }
+.notice a { color: inherit; text-decoration: underline; }
+
+.tabs { position: sticky; top: 0; z-index: 20; display: flex; gap: 1.75rem; overflow-x: auto; background: var(--paper); border-bottom: 1px solid var(--line); scrollbar-width: none; padding-top: .25rem; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; font: 400 .95rem var(--font-body); padding: .75rem 0; background: none; color: var(--faint); border: 0; border-bottom: 1px solid transparent; cursor: pointer; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.count { color: var(--faint); font-size: .8rem; }
+
+main { padding-top: 2rem; }
+h2 { font: 400 1.35rem/1.3 var(--font-body); margin: 0 0 .5rem; letter-spacing: -.005em; }
+.lede { color: var(--muted); margin: 0 0 1.5rem; max-width: 36rem; font-size: .95rem; }
+
+/* ---- Recently added ---- */
+.recent { margin-bottom: 2.25rem; }
+.recent h2 { margin-bottom: .75rem; }
+.recent ul { list-style: none; margin: 0; padding: 0; }
+.recent-item { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .75rem; align-items: baseline; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-top: 1px solid var(--line); padding: .8rem 0; cursor: pointer; }
+.recent-item:hover .recent-go { text-decoration: underline; }
+.recent-when { color: var(--faint); font-size: .85rem; }
+.recent-go { color: var(--muted); font-size: .9rem; }
+
+/* ---- Study material ---- */
+.toolbar { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; align-items: center; margin: 0 0 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.seg { display: inline-flex; gap: 1.25rem; }
+.seg button { font: 400 .9rem var(--font-body); padding: 0; border: 0; background: none; color: var(--faint); cursor: pointer; border-bottom: 1px solid transparent; }
+.seg button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.plain-btn { font: 400 .9rem var(--font-body); background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+.unit { border-top: 1px solid var(--line); scroll-margin-top: 4rem; }
+.unit summary { display: flex; align-items: baseline; gap: 1rem; padding: 1.1rem 0; cursor: pointer; list-style: none; }
+.unit summary::-webkit-details-marker { display: none; }
+.unit-no { flex: 0 0 auto; font: 300 1.6rem/1 var(--font-body); color: var(--faint); min-width: 1.6rem; }
+.unit-head { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.unit-title { font: 400 1.1rem/1.3 var(--font-body); }
+.unit-count { color: var(--faint); font-size: .85rem; }
+.chev { flex: 0 0 auto; width: .5rem; height: .5rem; border-right: 1px solid var(--muted); border-bottom: 1px solid var(--muted); transform: rotate(45deg); margin-right: .1rem; }
+.unit[open] .chev { transform: rotate(-135deg); }
+.unit-body { padding: 0 0 1.5rem 2.6rem; }
+.unit-topics { margin: 0 0 1rem; color: var(--muted); font-size: .92rem; max-width: 34rem; }
+.grp { font: 400 .85rem var(--font-body); color: var(--faint); margin: 1.25rem 0 .25rem; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { display: grid; grid-template-columns: 3rem 1fr auto; gap: .75rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--line); }
+.rows-boxed .row:first-child { border-top: 0; }
+.fmt { font: 400 .8rem/1 var(--font-body); text-transform: lowercase; color: var(--faint); }
+.row-title { font-weight: 400; color: var(--ink); text-decoration: none; display: inline-block; padding: .1rem 0; }
+.row-title:hover { text-decoration: underline; }
+.row-meta { display: flex; flex-wrap: wrap; gap: .1rem .9rem; color: var(--faint); font-size: .82rem; }
+.row-dl { color: var(--muted); font: 400 .88rem var(--font-body); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.row-dl:hover { color: var(--ink); }
+.badge-new { display: inline-block; vertical-align: middle; margin-left: .5rem; color: var(--muted); font: 400 .78rem/1 var(--font-body); }
+.badge-new::before { content: '· '; }
+.unit summary .badge-new { margin-left: 0; }
+
+/* ---- Assignments ---- */
+.assign { border-top: 1px solid var(--line); padding: 1.5rem 0; }
+.assign-collapsed { padding: .8rem 0; }
+.assign-collapsed summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; cursor: pointer; list-style: none; }
+.assign-collapsed summary::-webkit-details-marker { display: none; }
+.assign-collapsed summary::after { content: '+'; margin-left: auto; color: var(--muted); font-size: 1.2rem; }
+.assign-collapsed[open] summary::after { content: '−'; }
+.assign-featured { border-top: 2px solid var(--accent); background: var(--surface); padding: 1rem; border-radius: .5rem; }
+.assign-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 1rem; }
+.assign h3 { margin: 0; font: 400 1.15rem/1.3 var(--font-body); }
+.assign-sub { margin: .2rem 0 0; color: var(--muted); }
+.assign-meta { margin: .3rem 0 1rem; color: var(--faint); font-size: .88rem; }
+.due { font-weight: 400; font-size: .88rem; color: var(--muted); white-space: nowrap; }
+.due-late { color: var(--ink); font-weight: 600; }
+.due-closed { color: var(--faint); }
+.due-soon { color: var(--ink); font-weight: 600; }
+.due-none { color: var(--faint); }
+.due-ok { color: var(--faint); text-decoration: line-through; }
+.assign-actions { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; }
+.btn { display: inline-flex; align-items: center; padding: 0; border: 0; font: 400 .92rem var(--font-body); text-decoration: underline; text-underline-offset: 3px; color: var(--muted); background: none; cursor: pointer; }
+.btn:hover { color: var(--ink); }
+.btn-primary { color: var(--ink); font-weight: 600; }
+.check { display: inline-flex; gap: .5rem; align-items: center; margin-left: auto; cursor: pointer; color: var(--muted); font-size: .9rem; }
+.check input { width: 1rem; height: 1rem; accent-color: var(--ink); }
+
+/* ---- Course info ---- */
+.info section { margin-bottom: 2.25rem; }
+.marks { border-collapse: collapse; width: 100%; max-width: 24rem; margin-bottom: .75rem; }
+.marks th, .marks td { text-align: left; padding: .5rem 0; border-bottom: 1px solid var(--line); font-weight: 400; color: var(--muted); }
+.marks td:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.marks tfoot th, .marks tfoot td { font-weight: 600; color: var(--ink); border-bottom: 0; padding-top: .75rem; }
+.biblio { margin: 0; padding-left: 1.1rem; color: var(--muted); }
+.biblio li { margin-bottom: .5rem; max-width: 36rem; }
+.biblio a { color: var(--muted); }
+
+.empty { padding: 1.25rem 0; color: var(--faint); font-size: .95rem; }
+.result-count { color: var(--faint); margin: 0 0 1rem; font-size: .9rem; }
+footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--faint); font-size: .85rem; }
+@media (max-width: 480px) {
+  .tabs { gap: 1rem; flex-wrap: wrap; overflow-x: visible; }
+  .tab { min-height: 44px; }
+  .theme-btn, .plain-btn, .seg button, .row-dl, .btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .unit-body { padding-left: 0; }
+  .row { grid-template-columns: 2.5rem 1fr; gap: .5rem; }
+  .row-dl, .row > .btn { grid-column: 2; justify-self: start; }
+  .recent-item { grid-template-columns: 3.5rem 1fr; }
+  .recent-go { grid-column: 2; }
+  .check { margin-left: 0; min-height: 44px; }
+}
+
+/* Review proposal: presentation only. Existing content and behaviour retained. */
+:root {
+  --accent: #245F70;
+  --accent-soft: #EAF2F4;
+  --search-surface: #F1F5F6;
+  --search-border: #72858E;
+  --placeholder: #4E616A;
+  --card-line: #CDD7DC;
+  --hover-surface: #F5F8F9;
+  --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234E616A' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #9ED4DD; --accent-soft: #20343B;
+    --search-surface: #1C2B30; --search-border: #829AA4;
+    --placeholder: #B9CBD2; --card-line: #485B63; --hover-surface: #1A252A;
+    --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23B9CBD2' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E");
+  }
+}
+:root[data-theme="dark"] {
+  --accent: #9ED4DD; --accent-soft: #20343B;
+  --search-surface: #1C2B30; --search-border: #829AA4;
+  --placeholder: #B9CBD2; --card-line: #485B63; --hover-surface: #1A252A;
+  --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23B9CBD2' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E");
+}
+
+/* A clearly bounded search field, using the existing accessible label. */
+.search { margin: 1.75rem 0 1.5rem; }
+.search label.sr {
+  position: static; display: block; width: auto; height: auto; margin: 0 0 .45rem;
+  overflow: visible; clip: auto; white-space: normal; font-size: .9rem;
+  font-weight: 600; color: var(--ink);
+}
+.search input {
+  min-height: 54px; padding: .8rem 1rem .8rem 2.85rem;
+  border: 2px solid var(--search-border); border-radius: 8px;
+  background-color: var(--search-surface); color: var(--ink);
+  background-image: var(--search-icon); background-repeat: no-repeat;
+  background-position: .9rem center; background-size: 20px 20px;
+  font-size: 1rem; line-height: 1.4; caret-color: var(--accent);
+}
+.search input::placeholder { color: var(--placeholder); opacity: 1; }
+.search input:hover { border-color: var(--accent); }
+.search input:focus {
+  border-color: var(--accent); outline: 3px solid var(--accent); outline-offset: 3px;
+}
+
+/* Visible keyboard focus, including within the sticky navigation. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tab:focus-visible { outline-offset: -4px; }
+.theme-btn { min-height: 44px; padding: .4rem .6rem; border-radius: 6px; }
+.theme-btn:hover { background: var(--hover-surface); }
+.tabs { gap: .8rem; border-bottom-color: var(--card-line); }
+.tab { padding: .8rem .5rem; min-height: 48px; border-bottom-width: 3px; }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.tab:hover { background: var(--hover-surface); }
+.seg { gap: .5rem; }
+.seg button { min-height: 44px; padding: .35rem .65rem; border: 1px solid transparent; border-radius: 6px; }
+.seg button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); border-color: var(--card-line); font-weight: 600; }
+.seg button:hover { background: var(--hover-surface); }
+.plain-btn { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Keep the restrained type scale, but make the hierarchy easier to scan. */
+.tb-main h1 { font-weight: 400; }
+h2 { font-weight: 600; }
+.unit-title { font-weight: 600; }
+.unit-no { color: var(--accent); font-weight: 400; }
+.unit summary { border-radius: 6px; padding-right: .5rem; }
+.unit summary:hover { background: var(--hover-surface); }
+.unit summary:focus-visible { outline-offset: -3px; }
+.grp { font-size: .93rem; font-weight: 600; color: var(--ink); margin-bottom: .65rem; }
+.unit { scroll-margin-top: 5rem; }
+
+/* Quiet resource cards with visible boundaries and larger link targets. */
+.row, .rows-boxed .row:first-child {
+  padding: .8rem .85rem; margin: .55rem 0;
+  border: 1px solid var(--card-line); border-radius: 7px; background: var(--surface);
+}
+.row:hover { background: var(--hover-surface); }
+.row:focus-within { border-color: var(--accent); }
+.row > div { min-width: 0; }
+.row-title { font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.fmt { font-weight: 600; line-height: 1.3; text-transform: uppercase; }
+.row-meta { margin-top: .25rem; line-height: 1.45; }
+.row-dl, .row > .btn { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+.assign { border-top-color: var(--card-line); }
+.assign h3 { font-weight: 600; }
+.assign-actions .btn { min-height: 44px; align-items: center; }
+
+@media (max-width: 480px) {
+  .wrap { padding-left: 1rem; padding-right: 1rem; }
+  .titleblock { padding-top: 1.6rem; padding-bottom: 1.6rem; }
+  .tb-main h1 { font-size: clamp(1.9rem, 8vw, 2.4rem); }
+  .tb-meta { gap: .65rem 1.2rem; }
+  .search { margin-top: 1.4rem; }
+  .search input { font-size: 16px; }
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .5rem; overflow: visible; }
+  .tab { width: 100%; text-align: center; padding: .65rem .3rem; }
+  .toolbar { gap: .6rem; }
+  .unit { scroll-margin-top: 7.5rem; }
+  .unit summary { gap: .65rem; }
+  .unit-title { font-size: 1.06rem; }
+  .unit-body { padding-left: 0; }
+  .row { grid-template-columns: 2.4rem minmax(0, 1fr); gap: .2rem .65rem; padding: .8rem; }
+  .row-dl, .row > .btn { grid-column: 2; justify-self: start; }
+  .notice { gap: .7rem; }
+  .notice > span { min-width: 0; overflow-wrap: anywhere; }
+  .assign-actions { gap: .5rem 1rem; }
+}
+@media (forced-colors: active) {
+  .search input { border-color: ButtonText; }
+  .search input:focus { outline-color: Highlight; }
+  .tab[aria-selected="true"] { border-bottom-color: Highlight; }
+  .row { border-color: ButtonText; }
+}
+
+  .exam-banner { margin-top: .75rem; padding: .5rem .75rem; overflow: hidden; border: 2px solid var(--accent); border-radius: 6px; background: var(--accent-soft); color: var(--ink); text-align: center; }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 36rem) {
+    .exam-banner strong { display: inline-block; animation: exam-slide 2s ease-out 2 alternate; }
+    .exam-banner:hover strong { animation: none; }
+    @keyframes exam-slide { from { transform: translateX(32%); } to { transform: translateX(0); } }
+  }
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/bme-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#245F70">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BME">
+<link rel="stylesheet" href="./pwa.css">
+<link rel="stylesheet" href="./course.css">
+<script defer src="./pwa.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><div class="wordmark"><b>PIET</b><span>Department of Applied Sciences</span></div>
+    <button type="button" class="install-btn" id="installApp" aria-haspopup="dialog" aria-controls="installHelp" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+      Install app
+    </button>
+    <button type="button" class="theme-btn" id="themeBtn">Dark mode</button>
+  </div>
+
+
+  <p id="connectionNote" class="pwa-status" role="status" hidden>You are offline. Saved pages may be out of date. Reconnect and refresh for the latest material. Drive files, slides and quizzes need internet.</p>
+  <p id="appUpdate" class="pwa-status" role="status" hidden>An app update is ready. <button type="button" id="refreshApp">Refresh when ready</button></p>
+
+  <header class="titleblock">
+    <div class="tb-main"><p class="course-label"><span data-course="label"></span></p>
+      <h1 data-course="courseTitle"></h1>
+      <p class="byline">Himanshu Giria <span>·</span> PIET</p>
+    </div>
+    <figure class="drawing"><img src="./assets/spur-gear.png" width="540" height="330" alt="Exploded mechanical drawing of a spur gear and shaft"><figcaption>Spur gear &amp; shaft assembly</figcaption></figure>
+  </header>
+
+  <div class="library-head"><h2>Course library</h2><div class="search">
+    <label for="q" class="sr">Search all files</label>
+    <input id="q" type="search" placeholder="Find a lecture, topic or file…" autocomplete="off" enterkeyhint="search">
+  </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" class="tab" id="tab-study" data-tab="study" aria-controls="panel-study">Study material</button>
+    <button type="button" role="tab" class="tab" id="tab-assign" data-tab="assign" aria-controls="panel-assign">Assignments <span class="count" hidden></span></button>
+    <button type="button" role="tab" class="tab" id="tab-quiz" data-tab="quiz" aria-controls="panel-quiz">Quizzes</button>
+    <button type="button" role="tab" class="tab" id="tab-info" data-tab="info" aria-controls="panel-info">Course info</button>
+  </div>
+
+  <div class="workspace"><main>
+    <noscript><p class="empty">This page needs JavaScript to list the files. Please turn it on or try another browser.</p></noscript>
+    <section id="panel-study" role="tabpanel" aria-labelledby="tab-study"></section>
+    <section id="panel-assign" role="tabpanel" aria-labelledby="tab-assign" hidden></section>
+    <section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden></section>
+    <section id="panel-info" role="tabpanel" aria-labelledby="tab-info" hidden></section>
+    <section id="panel-search" aria-live="polite" hidden></section>
+  </main><aside class="rail" aria-label="Class notices and resources">  <section id="notices" class="notices" aria-label="Notices" hidden></section>
+
+  <section class="notices" aria-labelledby="teaching-feedback">
+    <h2 id="teaching-feedback">Teaching feedback</h2>
+    <p><a href="https://docs.google.com/forms/d/e/1FAIpQLSfEgEA5e8-QxY1uFKBHGnFptkQpMDMTJIoaVZsGO6s0SeBOjQ/viewform">Share anonymous feedback on my teaching</a> in English or Hindi. The form takes about three minutes.</p>
+  </section>
+
+  <section class="notices" aria-labelledby="obt-reading">
+    <h2 id="obt-reading">Unit V reading</h2>
+    <p>For thermodynamics and IC engines, see Chapters 1 and 6 of Pravin Kumar’s <cite>Basic Mechanical Engineering</cite> (2nd edition). <a href="https://www.pearsoned.co.in/prc/book/pravin-kumar-basic-mechanical-engineering-2e--2/9789386873293">View the Pearson book listing</a> or check the Central Library for a copy.</p>
+    <p>For electric and hybrid vehicle basics, see the <a href="https://nptel.ac.in/courses/108103009">IIT Guwahati course on NPTEL</a>.</p>
+  </section>
+
+</aside></div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script src="course.js"></script>
+<script>
+(async function () {
+'use strict';
+
+/* =====================================================================
+   EDIT HERE: everything students see comes from the lists below.
+
+   ADD A FILE  -> copy one line in FILES, then change:
+     type   'slides' | 'notes' | 'quiz' | 'syllabus'
+     unit   1 to 5
+     no     lecture number (slides only; 0 = zero lecture; leave out if none)
+     title  what students see (the "Lecture 12:" part is added for you)
+     file   paste the Google Drive share link, or just the file ID
+     url    use INSTEAD of file for a non-Drive link, such as a Google Form
+     added  date in YYYY-MM-DD  (files added in the last 3 days get a "New" tag)
+     kb     file size in KB (optional)
+     fmt    optional: 'PPTX', 'PDF', 'DOCX' (slides default to PPTX, notes to PDF)
+
+   Drive sharing must be "Anyone with the link: Viewer" or students get
+   an access-denied page.
+
+   Left out on purpose: the quiz PDFs (the last page has the teacher
+   answer key), and the Attendance and Course File folders.
+   ===================================================================== */
+
+const UNITS = [
+  { n: 1, roman: 'I',   hours: 4, title: 'Fundamentals, Robotics and Materials',
+    topics: 'Five branches of mechanical engineering (thermal, fluids, strength of materials, machine design, mechatronics). Control systems, motors, actuators, sensors and end effectors. Engineering materials and their properties.' },
+  { n: 2, roman: 'II',  hours: 5, title: 'Manufacturing Processes',
+    topics: 'Casting, moulding sand and furnaces. Forging, rolling, extrusion and drawing. Arc welding, gas welding, brazing and soldering. Newer machining methods, CNC and additive manufacturing.' },
+  { n: 3, roman: 'III', hours: 5, title: 'Pumps, Refrigeration and Air Conditioning',
+    topics: 'Reciprocating and centrifugal pumps. Refrigerants, COP and refrigeration systems. Window and split air conditioners.' },
+  { n: 4, roman: 'IV',  hours: 5, title: 'Transmission of Power',
+    topics: 'Belt drives, velocity ratio, slip, creep, belt length and tension ratio. Types of gears and gear trains.' },
+  { n: 5, roman: 'V',   hours: 5, title: 'Thermodynamics and IC Engines',
+    topics: 'Thermodynamic systems and properties, entropy, gas laws and the laws of thermodynamics. IC engine components and working, SI and CI engines. Electric and hybrid vehicles.' }
+];
+
+const STUDY_TOGETHER = {
+  1: 'Read Unit I student notes together with the new motors, control and materials supplement, Lectures 2–4 and the revision quiz explanations. The original handout is a concise summary.',
+  2: 'Read Unit II student notes together with the new manufacturing supplement, current Lecture 9 and the quiz explanations. Use Lecture 6 notes for sand and furnaces; the simplified version is an alternative. Read Unit II notes and questions with the CNC clarification in the new supplement.',
+  3: 'Start with the Unit III study guide, then read Unit III Lectures 1–4 in order and use Unit III Lecture 5 for revision and doubts. The earlier reference slides are optional extra explanations.'
+};
+
+const FILES = [
+  // ---- Syllabus ----
+  { type:'syllabus', title:'Course information and syllabus, 2026-27', fmt:'PDF',  kb:322,  added:'2026-09-14', file:'11kx2Fau9yBiCgA8mwa0HXzEFHc8vEEEv' },
+  { type:'syllabus', title:'Official syllabus document (Word file)',   fmt:'DOCX', kb:3099, added:'2026-08-23', file:'12mFLLpY5-HK_2rPpxKKxcQN46a4XUB2u' },
+
+  // ---- Unit I ----
+  { type:'slides', unit:1, no:0, title:'Zero lecture',                          kb:2152, added:'2026-08-27', file:'1bAZZ2VKE92knBghDmJG_089k0FiCUto4' },
+  { type:'slides', unit:1, no:2, title:'Five fields of mechanical engineering', kb:6097, added:'2026-09-07', file:'1sBnRhuSc21MziYDvfDTIY7xIaYVghcdQ' },
+  { type:'slides', unit:1, no:3, title:'Robotics and automation',               kb:4271, added:'2026-09-07', file:'1SdPTd-qtDI1NpubOv4q0GzWGrk4uqHN9' },
+  { type:'slides', unit:1, no:4, title:'Engineering materials',                 kb:9807, added:'2026-09-07', file:'1LYz1RZmCJDUEgy_pi9LunPKUlzFVyDlU' },
+  { type:'notes', unit:1, title:'Unit I supplement: motors, control, robotics and materials — read with original notes', fmt:'HTML', added:'2026-10-09', url:'./notes/unit-i-supplement.html', pdf:'https://drive.google.com/file/d/1AGk5MlPvpTtHVpw-apsSa40MnGGhO2nH/view' },
+  { type:'notes',  unit:1, title:'Unit I student notes',                        kb:47,   added:'2026-09-07', file:'1mdkdfqKuVxh_gr5geOE62qn5WEeHeBos' },
+
+  // ---- Unit II ----
+  { type:'slides', unit:2, no:5, title:'Casting: introduction',                 kb:446,  added:'2026-09-15', file:'17RHJkPFgQ7rdqu9E85wxSdFNJNqHsjO4' },
+  { type:'slides', unit:2, no:6, title:'Moulding sand and furnaces',            kb:125,  added:'2026-09-16', file:'1HEcl9J_5Wsf0i9d0o4OgrNmcToGqtrzd' },
+  { type:'slides', unit:2, no:7, title:'Metal forming',                         kb:166,  added:'2026-09-16', file:'1zydkBK7_FX-YeHACYZciWgO2wjeGp_R2' },
+  { type:'slides', unit:2, no:8, title:'Welding, brazing and soldering',        kb:45,   added:'2026-09-16', file:'1uqv1rMN-4qGrLZ-iZvlMVZsmyE6tiGAb' },
+  { type:'slides', unit:2, no:9, title:'Machining, CNC and 3D printing', fmt:'SLIDES', added:'2026-10-04', url:'https://docs.google.com/presentation/d/1UDUqqkoAfRBdV_mQBNWTUsH3Lo6fBAZFQQDHG6dtNBU/edit' },
+  { type:'slides', unit:2,       title:'Unit II final revision',                kb:46,   added:'2026-09-16', file:'1_B_yKVT6NiG0VR7DrYtd9pSCqa_bZAoj' },
+  { type:'notes', unit:2, title:'Unit II supplement: manufacturing details and assignment support — read with original notes', fmt:'HTML', added:'2026-10-09', url:'./notes/unit-ii-supplement.html', pdf:'https://drive.google.com/file/d/1lctIPzAHDs8C2omkaUlnXnCP-8JHJckJ/view' },
+  { type:'notes',  unit:2, title:'Unit II student notes',                       kb:47,   added:'2026-09-07', file:'1y_dXWG4RueQKzZbcHynf4Dy2z0CfqMgQ' },
+  { type:'notes',  unit:2, title:'Unit II notes and questions',                 kb:8,    added:'2026-09-16', file:'17B2mogCcOBnhoaCGXfk4d7Uuu6gKMGW5' },
+  { type:'notes',  unit:2, title:'Lecture 6 notes: moulding sand and furnaces', kb:7,    added:'2026-09-16', file:'1shsajCkYMpKGf-tqDcgIdsX1o0Ink5_z' },
+  { type:'notes',  unit:2, title:'Lecture 6 notes, simplified',                 kb:5,    added:'2026-09-16', file:'1NhVVIHXmL2eVYhNi9nb666TjiPNLh_CD' },
+
+  // ---- Unit III ----
+  { type:'slides', unit:3, no:1, title:'Reciprocating pumps: working, applications and efficiency', fmt:'SLIDES', added:'2026-10-05', url:'https://docs.google.com/presentation/d/1yt_-DDwRBJLmfre-G70rMv2aEcUFNIU8flPJrYT9IrY/edit' },
+  { type:'slides', unit:3, no:2, title:'Centrifugal pumps: working, applications and efficiency', fmt:'SLIDES', added:'2026-10-05', url:'https://docs.google.com/presentation/d/1M_SzHXO7XaZFTP22AJH8v_8F9gt4e4J4CEN_Pc1xaKM/edit' },
+  { type:'slides', unit:3, no:3, title:'Refrigeration, refrigerants and COP', fmt:'SLIDES', added:'2026-10-06', url:'https://docs.google.com/presentation/d/1AIIj6zxUX1yPXE4d7mBKJfQfgS5HZFl5K49Lw2b8Nxo/edit' },
+  { type:'slides', unit:3, no:4, title:'Air conditioning: window and split AC', fmt:'SLIDES', added:'2026-10-07', url:'https://docs.google.com/presentation/d/1e9AIyFG9r4u-WAn6zFzsXLJCLFbtQgQHnBGBvhNprEs/edit' },
+  { type:'slides', unit:3, no:5, title:'Unit III revision and doubts', fmt:'SLIDES', added:'2026-10-08', url:'https://docs.google.com/presentation/d/16mucL9qiwNAZMkH2dnnCwZAW4kEXgF05jZwvx5yJXUA/edit' },
+  { type:'slides', unit:3, title:'Pumps: introduction',                       kb:49, added:'2026-09-19', file:'1rKhi44NsS5sfWRkBexQOKMmsTImz1Gy6', reference:true },
+  { type:'slides', unit:3, title:'Pump efficiency and selection',             kb:48, added:'2026-09-19', file:'1tssKtnUYh-wevcduBkeQ-krwA-ZaxT6-', reference:true },
+  { type:'slides', unit:3, title:'Refrigeration: introduction',               kb:48, added:'2026-09-19', file:'1foTDrBTgcSGki9HCN-p4-qvWh-Mq0rcV', reference:true },
+  { type:'slides', unit:3, title:'Refrigeration systems and refrigerants',    kb:45, added:'2026-09-19', file:'1mdDEZl0SrRaSMBoNi9n941G84FRn6KiO', reference:true },
+  { type:'slides', unit:3, title:'Air conditioning: window and split AC',     kb:48, added:'2026-09-19', file:'1HvvBa11j_qW8XSmQpgvagcHcDAfPsnT9', reference:true },
+  { type:'notes',  unit:3, title:'Unit III study guide: pumps, refrigeration and air conditioning — read first', fmt:'HTML', added:'2026-10-16', url:'./notes/unit-iii-study-guide.html' },
+  { type:'notes',  unit:3, title:'Pump notes',                                 kb:6,  added:'2026-09-19', file:'1sZteZAkHIC-valguNU7QOJayy_nnDMfR', reference:true },
+  { type:'notes',  unit:3, title:'Refrigeration notes',                        kb:5,  added:'2026-09-19', file:'1qVGoDwK14m9bedjty7Gz8sS9xjSP7P7R', reference:true },
+
+  // ---- Unit IV ----
+  { type:'slides', unit:4, no:17, title:'Transmission of power: belt drives',   kb:45, added:'2026-09-19', file:'17Kr-GfTgDFeGFZkgYrUg8sUF7EH8uqpH' },
+  { type:'slides', unit:4, no:18, title:'Flat belt tension',                    kb:44, added:'2026-09-19', file:'19VVvNoqzcNwjl5kvAlvxevohuwkbnsIh' },
+  { type:'slides', unit:4, no:19, title:'Gears and gear trains',                kb:67, added:'2026-09-19', file:'1gCKF-D314-holNZM7S5-Y1a2ec6ucBxX' },
+  { type:'notes',  unit:4, title:'Lecture 17 notes: transmission of power',     kb:5,  added:'2026-09-19', file:'1MNzFY52FYDfa4MOl2xQxDJA4Um7M5pLh' },
+  { type:'notes',  unit:4, title:'Lecture 18 notes: flat belt tension',         kb:5,  added:'2026-09-19', file:'1iXYULgg7AT9l97KkdL5qk9wELHBVSSvJ' },
+  { type:'notes',  unit:4, title:'Lecture 19 notes: gears and gear trains',     kb:5,  added:'2026-09-19', file:'1S9JaNf8FawcQr2x_sXiev2DgiStpWh3M' },
+
+  // ---- Unit V ----
+  { type:'slides', unit:5, no:20, title:'Thermodynamic systems and properties', kb:52, added:'2026-09-19', file:'1G7RsD9m_6RfB7Gdfp_5IhZM0p-qCcbeZ' },
+  { type:'slides', unit:5, no:21, title:'Gas laws and entropy',                 kb:51, added:'2026-09-19', file:'1yA-_hlHb6bLg8pUA7v_l9w87tTfyQ5z8' },
+  { type:'slides', unit:5, no:22, title:'Laws of thermodynamics',               kb:51, added:'2026-09-19', file:'120-4bDhn_i9r0Mu51C74-X0J5aCsxYcp' },
+  { type:'slides', unit:5, no:23, title:'IC engines: introduction and components', kb:48, added:'2026-11-30', url:'./slides/IC_Engines_Lecture_23.pptx', download:'./slides/IC_Engines_Lecture_23.pptx' },
+  { type:'slides', unit:5, no:24, title:'SI and CI engine working', kb:1017, added:'2026-11-30', url:'./slides/IC_Engines_Lecture_24.pptx', download:'./slides/IC_Engines_Lecture_24.pptx' },
+  { type:'slides', unit:5, no:25, title:'Electric and hybrid vehicles', kb:73, added:'2026-11-30', url:'./slides/Electric_and_Hybrid_Vehicles_Lecture_25.pptx', download:'./slides/Electric_and_Hybrid_Vehicles_Lecture_25.pptx' },
+  { type:'notes',  unit:5, title:'Unit V student notes',                        kb:17, added:'2026-09-19', file:'1NlldCeNeNmZQYVyx8kDtHMaXG0aavSqO' },
+
+  // ---- Quizzes (Google Forms) ----
+  { type:'quiz', title:'Units I & II: Mid-term Revision — 15 questions', added:'2026-10-03', url:'https://forms.gle/UpExVCr2re2QYAJd6' },
+  { type:'quiz', unit:2, title:'Unit II quiz: Manufacturing Processes',  added:'2026-09-19', url:'https://docs.google.com/forms/d/1uR8kHew7VkJfuGL0BaCCJZ3ZQkD4BzRXTR0UrZhQFGo/viewform' },
+  // Keep this record for later. The Google Form is not publicly published, so it is hidden from students in this draft.
+  { type:'quiz', unit:3, title:'Unit III quiz: Pumps, Refrigeration and Air Conditioning', added:'2026-09-19', url:'https://docs.google.com/forms/d/1XRDy5Uu4xJUPSitW31n0i7NoKM5cVAZRnYBKcg7CBXc/viewform', hidden:true },
+  { type:'quiz', unit:4, title:'Unit IV quiz: Transmission of Power',  added:'2026-09-19', url:'https://docs.google.com/forms/d/1gtnS7nBlc6pSF5lmj-yRHNkOEBhCdSptgF4mrgDbBXQ/viewform' }
+];
+
+const config = await courseReady;
+const response = await fetch('data/assignments.json', {cache:'no-cache'});
+if (!response.ok) throw Error('Assignment list unavailable');
+const ASSIGNMENTS = await response.json();
+const ANNOUNCEMENTS = config.notices || [];
+const COURSE = {
+  marks: [
+    { label: 'Mid-term examination (MTE) 1', marks: 16 },
+    { label: 'MTE 2', marks: 16 },
+    { label: 'MTE 3', marks: 8 },
+    { label: 'End term exam (ETE)', marks: 60 }
+  ],
+  textbooks: [
+    'Basic Mechanical Engineering, G. Shanmugam and S. Ravindran, McGraw Hill Education, 4th edition, 2024.',
+    'Basic Mechanical Engineering, Pravin Kumar, Pearson India, 2nd edition, 2023.'
+  ],
+  references: [
+    'Basic Mechanical Engineering, C. M. Agrawal and Basant Agrawal, Wiley India, 1st edition, 2008.',
+    'Basic Mechanical Engineering, D. S. Kumar, S. K. Kataria and Sons, 1st edition, 2024 (reprint).',
+    'Basic Mechanical Engineering, Sadhu Singh, S. Chand Publishing, 1st edition, 2014.',
+    'Theory of Machine, R. S. Khurmi and J. K. Gupta, S. Chand Publishing, 14th edition, 2020.'
+  ],
+  links: [
+    { title: 'NPTEL online course (noc25_me09)', url: 'https://onlinecourses.nptel.ac.in/noc25_me09/preview' },
+    { title: 'Video recommended in the syllabus (YouTube)', url: 'https://www.youtube.com/watch?v=WKeXnD3dtug' }
+  ]
+};
+
+// Set a new term ID when publishing the next cohort's dates and assignments.
+const trackerKey = location.pathname + '-completed';
+
+const NEW_DAYS = 3; // how many days a file keeps its "New" tag
+
+/* ===================== END OF EDITABLE DATA ===================== */
+
+
+/* ---------- helpers ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const parseDay = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const daysFromToday = s => Math.round((parseDay(s) - today) / 864e5);
+const fmtDay = s => {
+  const d = parseDay(s), o = { day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== today.getFullYear()) o.year = 'numeric';
+  return d.toLocaleDateString('en-GB', o);
+};
+const isNew = it => { if (!it.added) return false; const ago = -daysFromToday(it.added); return ago >= 0 && ago <= NEW_DAYS; };
+const isVisible = it => it.hidden !== true;
+
+const unitOf = n => UNITS.find(u => u.n === n);
+const TYPE_LABEL = { slides: 'Lecture slides', notes: 'Student notes', assignment: 'Assignment', quiz: 'Quiz', syllabus: 'Syllabus' };
+const TYPE_ORDER = { syllabus: 0, slides: 1, notes: 2, assignment: 3, quiz: 4 };
+
+function parseId(s) {
+  s = String(s || '');
+  let m = s.match(/\/d\/([\w-]+)/) || s.match(/[?&]id=([\w-]+)/);
+  return m ? m[1] : s.trim();
+}
+const viewUrl = it => it.url || ('https://drive.google.com/file/d/' + parseId(it.file) + '/view');
+const dlUrl = it => it.download || (it.type === 'assignment' && it.url) || 'https://drive.google.com/uc?export=download&id=' + parseId(it.file);
+const fmtOf = it => it.fmt || ({ slides: 'PPTX', notes: 'PDF', assignment: 'PDF', quiz: 'FORM' }[it.type] || 'FILE');
+const sizeText = kb => kb >= 1000 ? (kb / 1000).toFixed(1) + ' MB' : kb + ' KB';
+
+function displayTitle(it) {
+  if (it.type === 'slides' && it.unit === 3 && it.no != null && it.no > 0) return 'Unit III Lecture ' + it.no + ': ' + it.title;
+  if (it.type === 'slides' && it.no != null && it.no > 0) return 'Lecture ' + it.no + ': ' + it.title;
+  return it.title;
+}
+function contextLabel(it, ctx) {
+  const u = it.unit ? 'Unit ' + unitOf(it.unit).roman : '';
+  if (ctx === 'search') return [u, TYPE_LABEL[it.type].toLowerCase()].filter(Boolean).join(', ');
+  return u;
+}
+
+/* ---------- state ---------- */
+function loadDone() {
+  try { return new Set(JSON.parse(store.get(trackerKey) || '[]')); } catch (e) { return new Set(); }
+}
+const state = { tab: 'study', filter: 'all', q: '', open: new Set(), done: loadDone() };
+
+/* ---------- one file row ---------- */
+function rowHTML(it, ctx) {
+  const f = fmtOf(it), title = displayTitle(it), open = viewUrl(it);
+  const meta = [];
+  if (ctx === 'search' || ctx === 'flat') { const c = contextLabel(it, ctx); if (c) meta.push(esc(c)); }
+  if (it.kb) meta.push(sizeText(it.kb));
+  if (it.added) meta.push('Added ' + fmtDay(it.added));
+  const action = it.type === 'quiz'
+    ? '<a class="btn btn-primary" href="' + esc(open) + '" target="_blank" rel="noopener noreferrer">Open quiz</a>'
+    : f === 'HTML'
+    ? '<a class="row-dl" href="' + esc(it.pdf || open) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(title) + '">' + (it.pdf ? 'PDF' : 'Open notes') + '</a>'
+    : f === 'DOCX' && it.type === 'assignment'
+    ? '<a class="row-dl" href="' + esc(open) + '" target="_blank" rel="noopener noreferrer">Open combined assignments</a>'
+    : f === 'SLIDES'
+    ? '<a class="row-dl" href="' + esc(open) + '" target="_blank" rel="noopener noreferrer">Open slides</a>'
+    : '<a class="row-dl" href="' + esc(dlUrl(it)) + '" rel="noopener noreferrer" aria-label="Download ' + esc(title) + '">Download</a>';
+  return '<li class="row">' +
+    '<span class="fmt fmt-' + f + '">' + f + '</span>' +
+    '<div><a class="row-title" href="' + esc(open) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + '</a>' +
+    (isNew(it) ? '<span class="badge-new">New</span>' : '') +
+    '<div class="row-meta">' + meta.map(m => '<span>' + m + '</span>').join('') + '</div></div>' +
+    action + '</li>';
+}
+
+/* ---------- Study material tab ---------- */
+function recentGroups() {
+  const map = new Map();
+  FILES.forEach(f => {
+    if (!isVisible(f) || !f.unit || (f.type !== 'slides' && f.type !== 'notes')) return;
+    const k = f.added + '|' + f.unit;
+    if (!map.has(k)) map.set(k, { added: f.added, unit: f.unit, slides: 0, notes: 0 });
+    map.get(k)[f.type]++;
+  });
+  return Array.from(map.values())
+    .sort((a, b) => b.added.localeCompare(a.added) || b.unit - a.unit)
+    .slice(0, 4);
+}
+function groupText(g) {
+  const p = [];
+  if (g.slides) p.push(g.slides + (g.slides === 1 ? ' slide deck' : ' slide decks'));
+  if (g.notes) p.push(g.notes + (g.notes === 1 ? ' notes file' : ' notes files'));
+  return p.join(' and ');
+}
+
+function renderStudy() {
+  let h = '';
+  const allOpen = UNITS.every(u => state.open.has(u.n));
+  h += '<div class="toolbar">' +
+    '<div class="seg" role="group" aria-label="Show">' +
+    [['all', 'All'], ['slides', 'Slides'], ['notes', 'Notes']].map(x =>
+      '<button type="button" data-filter="' + x[0] + '" aria-pressed="' + (state.filter === x[0]) + '">' + x[1] + '</button>').join('') +
+    '</div>' +
+    '<button type="button" class="plain-btn" data-toggle-all>' + (allOpen ? 'Collapse all units' : 'Expand all units') + '</button>' +
+    '</div>';
+
+  h += UNITS.map(u => {
+    const mine = FILES.filter(f => isVisible(f) && f.unit === u.n && (f.type === 'slides' || f.type === 'notes'));
+    const slides = mine.filter(f => f.type === 'slides').sort((a, b) => (a.no == null ? 999 : a.no) - (b.no == null ? 999 : b.no));
+    const notes = mine.filter(f => f.type === 'notes');
+    const mainSlides = slides.filter(f => !f.reference);
+    const referenceSlides = slides.filter(f => f.reference);
+    const mainNotes = notes.filter(f => !f.reference);
+    const referenceNotes = notes.filter(f => f.reference);
+    const anyNew = mine.some(isNew);
+    const counts = !mine.length ? 'Nothing uploaded yet'
+      : u.n === 3 ? mainSlides.length + ' current lessons, ' + referenceSlides.length + ' extra slides, ' + mainNotes.length + ' guide, ' + referenceNotes.length + ' extra notes'
+      : slides.length + ' slides, ' + notes.length + ' notes';
+
+    let body = '<p class="unit-topics">' + esc(u.topics) + ' (' + u.hours + ' lecture hours)</p>';
+    if (STUDY_TOGETHER[u.n]) body += '<p class="unit-topics"><strong>Study together:</strong> ' + esc(STUDY_TOGETHER[u.n]) + '</p>';
+    if (!mine.length) {
+      body += '<p class="empty">Nothing has been uploaded for this unit yet.</p>';
+    } else {
+      if (state.filter !== 'notes') {
+        body += mainSlides.length ? '<h3 class="grp">' + (u.n === 3 ? 'Current lecture slides' : 'Lecture slides') + '</h3><ul class="rows">' + mainSlides.map(f => rowHTML(f, 'unit')).join('') + '</ul>' : '';
+        body += referenceSlides.length ? '<h3 class="grp">Earlier reference slides</h3><ul class="rows">' + referenceSlides.map(f => rowHTML(f, 'unit')).join('') + '</ul>' : '';
+      }
+      if (state.filter !== 'slides') {
+        body += mainNotes.length ? '<h3 class="grp">' + (u.n === 3 ? 'Study guide' : 'Student notes') + '</h3><ul class="rows">' + mainNotes.map(f => rowHTML(f, 'unit')).join('') + '</ul>' : '';
+        body += referenceNotes.length ? '<h3 class="grp">Earlier reference notes</h3><ul class="rows">' + referenceNotes.map(f => rowHTML(f, 'unit')).join('') + '</ul>' : '';
+      }
+    }
+
+    return '<details class="unit" id="unit-' + u.n + '" data-unit="' + u.n + '"' + (state.open.has(u.n) ? ' open' : '') + '>' +
+      '<summary><span class="unit-no"><span class="sr">Unit </span>' + u.roman + '</span>' +
+      '<span class="unit-head"><span class="unit-title">' + esc(u.title) + '</span><span class="unit-count">' + counts + '</span></span>' +
+      (anyNew ? '<span class="badge-new">New</span>' : '') +
+      '<span class="chev" aria-hidden="true"></span></summary>' +
+      '<div class="unit-body">' + body + '</div></details>';
+  }).join('');
+  return h;
+}
+
+/* ---------- Assignments tab ---------- */
+function assignmentAsFile(a) {
+  return {type:'assignment', title:a.title, url:a.filePath, download:a.filePath, fmt:a.filePath.split('.').pop().toUpperCase()};
+}
+function publishedAssignments() { return ASSIGNMENTS; }
+function renderAssign() {
+  const date = value => new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(value)) + ' IST';
+  return ASSIGNMENTS.slice().reverse().map(a => `<article class="assign"><h3>${esc(a.title)}</h3><p>Released ${esc(date(a.releaseDate))} · Due ${esc(date(a.dueDate))}</p><p style="white-space:pre-wrap">${esc(a.notes)}</p><div class="assign-actions"><a class="btn btn-primary" download href="${esc(a.filePath)}">Download ${esc(assignmentAsFile(a).fmt)}</a><label><input type="checkbox" data-done="${esc(a.id)}" ${state.done.has(a.id)?'checked':''}> Completed on this device</label></div></article>`).join('') || '<p class="empty">No assignments posted yet.</p>';
+}
+/* ---------- Quizzes tab ---------- */
+function renderQuiz() {
+  const q = FILES.filter(f => isVisible(f) && f.type === 'quiz').sort((a, b) => a.unit - b.unit);
+  if (!q.length) return '<p class="empty">No quizzes yet. They will appear here when your faculty adds them.</p>';
+  return '<p class="lede">Each quiz opens in Google Forms in a new tab. Read the form instructions before starting. Follow the instructions given in class about whether the quiz counts towards assessment, the time allowed, and repeat attempts.</p><ul class="rows rows-boxed">' + q.map(f => rowHTML(f, 'flat')).join('') + '</ul>';
+}
+
+/* ---------- Course info tab ---------- */
+function renderInfo() {
+  const syl = FILES.filter(f => f.type === 'syllabus');
+  const total = COURSE.marks.reduce((s, m) => s + m.marks, 0);
+  return '<div class="info">' +
+    '<section><h2>Syllabus</h2><ul class="rows rows-boxed">' + syl.map(f => rowHTML(f, 'flat')).join('') + '</ul></section>' +
+    '<section><h2>How marks are divided</h2><table class="marks"><tbody>' +
+    COURSE.marks.map(m => '<tr><th scope="row">' + esc(m.label) + '</th><td>' + m.marks + '</td></tr>').join('') +
+    '</tbody><tfoot><tr><th scope="row">Total</th><td>' + total + '</td></tr></tfoot></table>' +
+    '<p class="lede">MTE 1 to MTE 3 together make the 40 marks of internal assessment. The course has 2 lectures a week and 2 credits.</p></section>' +
+    '<section><h2>Textbooks</h2><ol class="biblio">' + COURSE.textbooks.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol></section>' +
+    '<section><h2>Reference books</h2><ol class="biblio">' + COURSE.references.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol></section>' +
+    '<section><h2>Useful links</h2><ul class="biblio">' + COURSE.links.map(l =>
+      '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.title) + '</a></li>').join('') + '</ul></section>' +
+    '</div>';
+}
+
+/* ---------- Search ---------- */
+function searchPool() {
+  return FILES.filter(isVisible).concat(publishedAssignments().map(assignmentAsFile));
+}
+function matches(it, tokens) {
+  const u = it.unit ? unitOf(it.unit) : null;
+  const hay = (displayTitle(it) + ' ' + TYPE_LABEL[it.type] + ' ' + fmtOf(it) + ' ' + (u ? 'unit ' + u.n + ' unit ' + u.roman + ' ' + u.title : '')).toLowerCase();
+  return tokens.every(t => /^\d+$/.test(t) ? new RegExp('(^|\\D)' + t + '(\\D|$)').test(hay) : hay.indexOf(t) !== -1);
+}
+function renderSearch() {
+  const q = state.q.trim(), tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const res = searchPool().filter(it => matches(it, tokens)).sort((a, b) =>
+    (a.unit || 0) - (b.unit || 0) || TYPE_ORDER[a.type] - TYPE_ORDER[b.type] || (a.no == null ? 999 : a.no) - (b.no == null ? 999 : b.no));
+  if (!res.length) {
+    return '<p class="empty">Nothing matches "' + esc(q) + '". Try a topic word such as pump, belt or casting, or a lecture number.</p>';
+  }
+  return '<p class="result-count">' + res.length + (res.length === 1 ? ' file matches "' : ' files match "') + esc(q) + '"</p>' +
+    '<ul class="rows rows-boxed">' + res.map(it => rowHTML(it, 'search')).join('') + '</ul>';
+}
+
+/* ---------- notices + footer ---------- */
+function renderNotices() {
+  const el = $('#notices');
+  const act = ANNOUNCEMENTS.filter(a => daysFromToday(a.date) <= 0 && (a.until ? daysFromToday(a.until) >= 0 : daysFromToday(a.date) >= -30))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 1);
+  el.hidden = !act.length;
+  if (!act.length) return;
+  el.innerHTML = '<h2>' + esc(config.section) + ' class update</h2><ul>' + act.map(a =>
+    '<li class="notice"><time datetime="' + esc(a.date) + '">' + fmtDay(a.date) + '</time><span>' + esc(a.text) +
+    (a.link ? ' <a href="' + esc(a.link) + '">' + esc(a.linkText || 'Open') + '</a>' : '') +
+    '</span></li>').join('') + '</ul>';
+}
+function renderFoot() {
+  $('#foot').textContent = [config.courseTitle, config.courseCode, config.semester, config.section].join(' · ');
+}
+/* ---------- render everything ---------- */
+const PANELS = { study: renderStudy, assign: renderAssign, quiz: renderQuiz, info: renderInfo };
+
+function updateCounts() {
+  const n = publishedAssignments().filter(a => !state.done.has(a.id)).length;
+  const c = $('#tab-assign .count');
+  c.hidden = n === 0;
+  c.innerHTML = n + ' unchecked';
+}
+function render() {
+  const searching = state.q.trim() !== '';
+  document.querySelectorAll('.tab').forEach(t => {
+    t.setAttribute('aria-selected', String(!searching && t.dataset.tab === state.tab));
+    t.tabIndex = t.dataset.tab === state.tab ? 0 : -1;
+  });
+  Object.keys(PANELS).forEach(k => {
+    const p = $('#panel-' + k);
+    p.hidden = searching || k !== state.tab;
+    if (!p.hidden) p.innerHTML = PANELS[k]();
+  });
+  const sp = $('#panel-search');
+  sp.hidden = !searching;
+  if (searching) sp.innerHTML = renderSearch();
+  updateCounts();
+}
+
+/* ---------- interactions ---------- */
+const HASH = { study: 'study', assign: 'assignments', quiz: 'quizzes', info: 'info' };
+function setTab(t) {
+  state.tab = t; state.q = ''; $('#q').value = '';
+  try { history.replaceState(null, '', '#' + HASH[t]); } catch (e) {}
+  render();
+}
+
+document.addEventListener('click', function (e) {
+  const t = e.target.closest('[data-tab],[data-filter],[data-goto],[data-toggle-all]');
+  if (!t) return;
+  if (t.dataset.tab) { setTab(t.dataset.tab); return; }
+  if (t.dataset.filter) { state.filter = t.dataset.filter; render(); return; }
+  if (t.hasAttribute('data-toggle-all')) {
+    const allOpen = UNITS.every(u => state.open.has(u.n));
+    UNITS.forEach(u => allOpen ? state.open.delete(u.n) : state.open.add(u.n));
+    render(); return;
+  }
+  if (t.dataset.goto) {
+    const n = +t.dataset.goto;
+    state.open.add(n); state.filter = 'all';
+    render();
+    const el = document.getElementById('unit-' + n);
+    if (el) el.scrollIntoView({ block: 'start' });
+  }
+});
+
+document.addEventListener('change', function (e) {
+  if (!e.target.matches('[data-done]')) return;
+  const n = e.target.dataset.done;
+  e.target.checked ? state.done.add(n) : state.done.delete(n);
+  store.set(trackerKey, JSON.stringify(Array.from(state.done)));
+  render();
+});
+
+/* keep open/closed state of unit sections (toggle does not bubble, so use capture) */
+document.addEventListener('toggle', function (e) {
+  const d = e.target;
+  if (!d.matches || !d.matches('details.unit')) return;
+  const n = +d.dataset.unit;
+  d.open ? state.open.add(n) : state.open.delete(n);
+}, true);
+
+$('#q').addEventListener('input', function (e) { state.q = e.target.value; render(); });
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+    e.preventDefault(); $('#q').focus();
+  }
+  if (e.key === 'Escape' && document.activeElement === $('#q') && state.q) { state.q = ''; $('#q').value = ''; render(); }
+});
+
+$('.tabs').addEventListener('keydown', function (e) {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const tabs = Array.from(document.querySelectorAll('.tab')), i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+  next.focus(); next.click();
+});
+
+/* theme */
+const themeBtn = $('#themeBtn');
+const isDark = () => (document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+function syncThemeBtn() { themeBtn.textContent = isDark() ? 'Light mode' : 'Dark mode'; }
+themeBtn.addEventListener('click', function () {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  store.set('bme-even-theme', next);
+  syncThemeBtn();
+});
+
+/* ---------- start ---------- */
+(function init() {
+  const h = (location.hash || '').replace('#', '');
+  const found = Object.keys(HASH).find(k => HASH[k] === h);
+  if (found) state.tab = found;
+
+  syncThemeBtn();
+  renderNotices();
+  renderFoot();
+  render();
+})();
+
+})().catch(() => { document.querySelector('#panel-study').textContent = 'Course data could not be loaded. Refresh to try again.'; });
+</script>
+
+<dialog id="installHelp" class="install-help" aria-labelledby="installTitle">
+  <div class="install-heading"><img src="./icons/bme-192.png" width="56" height="56" alt=""><h2 id="installTitle" tabindex="-1" autofocus>Install BME</h2></div>
+  <p class="intro">Keep BME on your home screen and open it like an app. It uses the same website and study resources, with no app-store account or payment.</p>
+  <dl>
+    <dt>Android · Chrome</dt><dd>Open the browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>. Confirm the installation.</dd>
+    <dt>iPhone or iPad · Safari</dt><dd>Tap <strong>Share → Add to Home Screen</strong>, keep <strong>Open as Web App</strong> enabled when offered, then tap <strong>Add</strong>.</dd>
+    <dt>Computer · Chrome or Edge</dt><dd>Use the install icon in the address bar, or the browser menu’s install option.</dd>
+  </dl>
+  <p class="install-limits">After an online visit, the home page can reopen offline. Supplement pages are saved when you visit them. Drive files, lecture slides and quizzes still need internet. Reconnect and refresh to get the latest material.</p>
+  <div class="install-actions"><button type="button" class="install-btn" id="installNow" hidden>Install now</button><button type="button" class="install-close" id="installClose">Close</button></div>
+</dialog>
+
+</body>
+</html>
+
+
+

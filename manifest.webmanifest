@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "BME",
+  "short_name": "BME",
+  "description": "BME lecture slides, study notes, assignments and revision quizzes at PIET.",
+  "lang": "en-IN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#245F70",
+  "prefer_related_applications": false,
+  "categories": ["education"],
+  "icons": [
+    {"src": "./icons/bme-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./icons/bme-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "./icons/bme-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
