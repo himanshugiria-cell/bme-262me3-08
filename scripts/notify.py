@@ -13,6 +13,7 @@ from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 PATH = "data/assignments.json"
+BATCH_SIZE = 50
 
 
 def records(revision):
@@ -36,7 +37,16 @@ def additions():
     return result
 
 
-def message(course, assignment, sender):
+def parse_recipients(value):
+    recipients = {}
+    for entry in re.split(r"[,;\n]+", value):
+        address = entry.strip()
+        if address:
+            recipients.setdefault(address.casefold(), address)
+    return list(recipients.values())
+
+
+def message(course, assignment, sender, to):
     subject = f'[{course["courseCode"]} | {course["section"]}]'
     portal = course["siteUrl"]
     if assignment:
@@ -54,7 +64,9 @@ def message(course, assignment, sender):
         links = []
     links.append(("Course portal", portal))
     msg = EmailMessage()
-    msg["From"] = msg["To"] = sender
+    msg["From"] = sender
+    msg["Reply-To"] = sender
+    msg["To"] = to
     msg["Subject"] = subject
     msg.set_content("\n\n".join(lines + [f"{label}: {url}" for label, url in links]))
     paragraphs = "".join("<p>" + html.escape(line).replace("\n", "<br>") + "</p>" for line in lines)
@@ -68,26 +80,33 @@ def main():
     if not manual and os.environ.get("ATTEMPT", "1") != "1":
         print("Push rerun skipped to prevent duplicate email.")
         return
-    batch = [None] if manual else additions()
-    if not batch:
+    assignments = [None] if manual else additions()
+    if not assignments:
         print("No new notifiable assignments.")
         return
     course = json.loads(Path("data/course-config.json").read_text())
     sender = os.environ["SMTP_USER"].strip()
-    recipients = [] if manual else [s.strip() for s in os.environ["CLASS_RECIPIENTS"].split(",") if s.strip()]
-    if not manual and not recipients:
+    recipients = [sender] if manual else parse_recipients(os.environ["CLASS_RECIPIENTS"])
+    if not recipients:
         raise ValueError("Class recipients missing")
-    messages = [message(course, a, sender) for a in batch]
+    to = recipients[0] if len(recipients) == 1 else sender
+    messages = [message(course, assignment, sender, to) for assignment in assignments]
+    refused_any = False
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=30) as smtp:
         smtp.login(sender, os.environ["SMTP_APP_PASSWORD"])
         for msg in messages:
-            if recipients:
-                msg["Bcc"] = ", ".join(recipients)
-            # send_message strips Bcc from the wire and uses the envelope for delivery.
-            refused = smtp.send_message(msg)
-            if refused:
-                raise RuntimeError("Partial delivery")
-    print("SMTP accepted the message(s).")
+            for batch_number, start in enumerate(range(0, len(recipients), BATCH_SIZE), 1):
+                batch = recipients[start:start + BATCH_SIZE]
+                print(f"Batch {batch_number}: {len(batch)} recipient(s)")
+                # The envelope carries the recipient list. Only the To header is visible.
+                try:
+                    refused = smtp.send_message(msg, from_addr=sender, to_addrs=batch)
+                except smtplib.SMTPRecipientsRefused:
+                    refused_any = True
+                else:
+                    refused_any |= bool(refused)
+    if refused_any:
+        raise RuntimeError("SMTP refused one or more recipients")
 
 
 if __name__ == "__main__":

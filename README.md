@@ -15,9 +15,9 @@ A static GitHub Pages course library with unit notes, lectures, revision quizzes
 2. In this repository open Settings → Secrets and variables → Actions → New repository secret. Create each of the following individually:
    - SMTP_USER — the sender Gmail address.
    - SMTP_APP_PASSWORD — the Google app password.
-   - CLASS_RECIPIENTS — one Google Group address or comma-separated student addresses. Confirm the group permits the sender to post.
+   - CLASS_RECIPIENTS — a single mailing-list or test address, or student addresses separated by commas, semicolons, or newlines. Confirm the group permits the sender to post.
 3. Enable GitHub Actions. Under Actions → Notify class of new assignments → Run workflow, select main. The manual test sends only to SMTP_USER. Verify the inbox and the run log.
-4. A normal publish compares the push base with the new commit (HEAD~1 for a single-commit publish), and emails only new IDs whose notify value is true. Edits, deletions and opt-outs are silent. Class recipients are blind-copied. The workflow logs no recipient list. Push reruns are skipped to avoid duplicate delivery after partial failures. Check the sender mailbox before following up on a failed run.
+4. A normal publish compares the push base with the new commit (HEAD~1 for a single-commit publish), and emails only new IDs whose notify value is true. Edits, deletions and opt-outs are silent. A single address appears in To. Student lists are sent privately in batches of up to 50, with the sender shown in To and the addresses carried only in the SMTP envelope. Reply-To is the sender. Batch logs contain only the batch number and recipient count. Push reruns are skipped to avoid duplicate delivery after partial failures. Check the sender mailbox before following up on a failed run.
 
 ## Instructor sign-in and publishing
 
