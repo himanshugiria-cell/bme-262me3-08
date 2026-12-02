@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "cf1bd5b1-275c-4e76-8b57-0cbc770156df",
+    "title": "Test Assignment",
+    "releaseDate": "2026-12-02T11:14:08.880Z",
+    "dueDate": "2026-12-04T11:13:00.000Z",
+    "filePath": "assets/assignments/cf1bd5b1-275c-4e76-8b57-0cbc770156df-Infrastructure_Requirements.docx",
+    "notes": "",
+    "notify": true
+  }
+]
